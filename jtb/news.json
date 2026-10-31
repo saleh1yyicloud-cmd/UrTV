@@ -1,5 +1,13 @@
 [
  {
+  "id": 32,
+  "title": "جمعية تحفيظ القرآن الكريم ببريدة تستعرض تجربتها في مأسسة الأوقاف",
+  "excerpt": "شاركت الجمعية الخيرية لتحفيظ القرآن الكريم ببريدة في اللقاء التكاملي السادس لجمعيات الأوقاف، مستعرضةً تجربتها في تطوير العمل الوقفي، تحت عنوان «من الفكرة إلى الإلهام.. من ضبط الأصول إلى تنمية الموارد واستدامة الرسالة القرآنية»",
+  "image": "https://tcamol-storage-app-public.s3.amazonaws.com/website/uploads/news/1793456645_6ae5fa058dcfe.jpeg",
+  "published_at": "2026-10-30T00:00:00.000000Z",
+  "slug": "gmaay-thfyth-alkran-alkrym-bbryd-tstaard-tgrbtha-fy-mass-alaokaf"
+ },
+ {
   "id": 31,
   "title": "تحفيظ بريدة تستقبل الرئيس التنفيذي لشركة دينار للاستثمار وتبحث فرص التعاون",
   "excerpt": "استقبلت جمعية تحفيظ القرآن الكريم ببريدة، صباح الخميس، سعادة الدكتور أحمد بن سليمان القفاري، الرئيس التنفيذي لشركة دينار للاستثمار، في زيارة جرى خلالها استعراض مسيرة الجمعية وجهودها في تعليم القرآن الكريم وعلومه، وبحث فرص التعاون في المجالات ذات الاهتمام المشترك",
@@ -54,13 +62,5 @@
   "image": "https://tcamol-storage-app-public.s3.amazonaws.com/website/uploads/news/1790966582_6abffb36aa9da.jpeg",
   "published_at": "2026-09-23T00:00:00.000000Z",
   "slug": "allkaaa-althalth-mn-mgals-almkryyn-ytnaol-smat-almkry-oakhlakh"
- },
- {
-  "id": 23,
-  "title": "إدارة الاستراتيجية والتميز المؤسسي تقيم لقاء «بناء الاتجاهات نحو إدارة المعرفة»",
-  "excerpt": "الخبرة التي تبقى في صدر صاحبها ترحل معه، والتي تُدوَّن وتُتبادل تبقى للمؤسسة؛ ومن هذا المعنى انطلق لقاءٌ يجعل المعرفة رصيدًا مشتركً",
-  "image": "https://tcamol-storage-app-public.s3.amazonaws.com/website/uploads/news/1790966428_6abffa9cc8cf6.jpeg",
-  "published_at": "2026-09-21T00:00:00.000000Z",
-  "slug": "adar-alastratygy-oaltmyz-almossy-tkym-lkaaa-bnaaa-alatgahat-nho-adar-almaarf"
  }
 ]
