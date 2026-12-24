@@ -15,13 +15,14 @@ import base64
 import io
 import json
 import re
+import sys
 import urllib.request
-from datetime import timedelta, timezone
-from email.utils import parsedate_to_datetime
-from html import unescape
 from pathlib import Path
 
 from PIL import Image, ImageStat
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves this folder out
+import x_shot
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "jtb"
@@ -50,7 +51,8 @@ NEWS_SHOW = 4
 X_USER = "tqb_org"
 X_TIMELINE = f"https://syndication.twitter.com/srv/timeline-profile/screen-name/{X_USER}"
 X_CACHE = SRC / "x.json"   # the last posts read: the service is often rate-limited (HTTP 429)
-X_SHOW = 3
+X_SHOTS = SRC / "x"       # each post as X itself draws it (x_shot.py), kept so a build elsewhere has them too
+X_SHOW = 4
 NEWS_WIDTH = 1600
 
 
@@ -154,40 +156,41 @@ def site_stats():
 
 
 def x_posts():
-    """The account's newest own posts (no replies, no reposts), newest first; the last good copy when X says no."""
+    """The account's newest own posts (no replies, no reposts), newest first, as ids; the last good list when X
+    says no. A post's id grows with time, so the ids are their own order."""
     try:
         html = http_get(X_TIMELINE, "text/html").decode("utf-8", "replace")
         data = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S).group(1))
         tweets = [e.get("content", {}).get("tweet") for e in data["props"]["pageProps"]["timeline"]["entries"]]
-        posts = [p for p in map(x_post, filter(None, tweets)) if p]
-        if not posts:
+        ids = {t["id_str"] for t in filter(None, tweets)
+               if t["user"]["screen_name"].lower() == X_USER.lower() and not t.get("retweeted_status")
+               and t.get("in_reply_to_screen_name") in (None, "", X_USER)}
+        if not ids:
             raise ValueError("no posts in the timeline")
-        posts.sort(key=lambda p: p["at"], reverse=True)
-        posts = posts[:X_SHOW]
-        X_CACHE.write_text(json.dumps(posts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(f"x: {len(posts)} posts from the account")
+        ids = sorted(ids, key=int, reverse=True)[:X_SHOW]
+        X_CACHE.write_text(json.dumps(ids, indent=1) + "\n", encoding="utf-8")
+        print(f"x: {len(ids)} posts from the account")
     except Exception as e:
-        posts = json.loads(X_CACHE.read_text(encoding="utf-8")) if X_CACHE.exists() else []
-        print(f"x: not read ({e}), {len(posts)} from {X_CACHE.name}")
-    return posts
+        ids = json.loads(X_CACHE.read_text(encoding="utf-8")) if X_CACHE.exists() else []
+        print(f"x: not read ({e}), {len(ids)} from {X_CACHE.name}")
+    return ids
 
 
-def x_post(t):
-    if (t["user"]["screen_name"].lower() != X_USER.lower() or t.get("retweeted_status")
-            or t.get("in_reply_to_screen_name") not in (None, "", X_USER)):
-        return None
-    text = unescape(t.get("full_text") or t.get("text") or "")
-    text = re.sub(r"https?://\S+", "", text)                       # links can't be opened from a TV
-    text = re.sub(r"[ \t]*\|?[ \t]*#\S+", "", text)                # nor hashtags
-    text = re.sub(r"\s*\|\s*$", "", text, flags=re.M)               # the bar left at a line's end
-    text = re.sub(r"\n\s*\n+", "\n", text).strip()
-    quoted = t.get("quoted_status") or {}
-    media = [m for x in (t, quoted) for m in ((x.get("extended_entities") or x.get("entities") or {}).get("media") or [])]
-    if not text and not media:
-        return None
-    return {"at": parsedate_to_datetime(t["created_at"]).astimezone(timezone(timedelta(hours=3))).isoformat(),
-            "text": text, "image": media[0]["media_url_https"] if media else None,
-            "video": bool(media) and media[0].get("type") != "photo"}
+def x_pictures():
+    """The posts as pictures of X's own embed. Only a post not pictured yet needs the browser; one that can't be
+    pictured now is left out until a later build."""
+    ids, out = x_posts(), []
+    for i in ids:
+        f = X_SHOTS / f"{i}.jpg"
+        if not f.is_file() and not x_shot.shot(i, f):
+            print(f"x: post {i} not pictured this time")
+            continue
+        w, h = Image.open(f).size
+        out.append({"img": "data:image/jpeg;base64," + b64(f), "ratio": round(h / w, 4)})
+    for f in X_SHOTS.glob("*.jpg"):
+        if ids and f.stem not in ids:
+            f.unlink()
+    return out
 
 
 def news_image(url):
@@ -203,16 +206,6 @@ def news_image(url):
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
-
-
-def post_image(url):
-    """A post's picture, or None when it says nothing: many videos open on a plain coloured frame."""
-    data = news_image(url)
-    if data:
-        grey = Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("L")
-        if ImageStat.Stat(grey).stddev[0] < 8:
-            return None
-    return data
 
 
 def main():
@@ -237,7 +230,7 @@ def main():
     assert page.count("news: [],") == 1, "template.html no longer has the news placeholder"
     page = page.replace("news: [],", "news: " + json.dumps(news, ensure_ascii=False) + ",")
 
-    posts = [{"t": p["text"], "d": p["at"][:10], "img": post_image(p["image"]), "video": p["video"]} for p in x_posts()]
+    posts = x_pictures()
     assert page.count("posts: [],") == 1, "template.html no longer has the X posts placeholder"
     page = page.replace("posts: [],", "posts: " + json.dumps(posts, ensure_ascii=False) + ",")
 
