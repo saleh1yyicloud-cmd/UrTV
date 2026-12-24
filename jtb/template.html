@@ -45,7 +45,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .grade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(to top,rgba(var(--navy-rgb),.97) 0%,rgba(var(--navy-rgb),.86) 17%,rgba(var(--navy-rgb),.24) 40%,rgba(var(--navy-rgb),0) 60%),
   linear-gradient(to left,rgba(var(--navy-rgb),.84) 0%,rgba(var(--navy-rgb),.66) 36%,rgba(var(--navy-rgb),.22) 66%,rgba(var(--navy-rgb),.08) 100%),
-  linear-gradient(to bottom,rgba(var(--navy-rgb),.78) 0%,rgba(var(--navy-rgb),0) 24%)}
+  linear-gradient(to bottom,rgba(var(--navy-rgb),.92) 0%,rgba(var(--navy-rgb),.7) 15%,rgba(var(--navy-rgb),0) 32%)}
 .rosette{position:absolute;pointer-events:none;top:-14rem;right:-12rem;width:78rem;aspect-ratio:345/400;
   background:var(--gold);opacity:.07;
   -webkit-mask:url(data:image/png;base64,__ORNAMENT__) center/contain no-repeat;
@@ -59,7 +59,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .canvas{position:fixed;z-index:2;left:50%;top:50%;width:192rem;height:108rem;transform:translate(-50%,-50%);transition:transform 3s ease}
 
 /* ── masthead ── */
-.top{position:absolute;top:5.4rem;right:9.6rem;left:9.6rem;display:flex;align-items:center;justify-content:space-between}
+.top{position:absolute;top:5.4rem;right:9.6rem;left:74.8rem;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:2.4rem}
 .brand svg{height:9.6rem;width:auto;flex:none;filter:drop-shadow(0 .4rem 1.6rem rgba(0,0,0,.35))}
 .brand .rule{width:1px;height:6.4rem;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:.7}
@@ -69,7 +69,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
   padding-inline-end:1.4rem;border-right:1px solid rgba(219,174,106,.45)}
 .brand .x[hidden]{display:none}
 .brand .x svg{height:1.7rem;width:1.7rem;fill:currentColor;filter:none}
-.when{text-align:left;direction:rtl}
+.when{text-align:left;direction:rtl;text-shadow:0 0 1rem rgba(var(--navy-rgb),.9)}
 .clock{font-family:var(--display);font-weight:700;font-size:7.2rem;line-height:1;color:var(--cream);
   font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:1.2rem;justify-content:flex-end}   /* RTL row: the time, then صباحًا/مساءً to its left */
 .clock .ap{font-family:var(--body);font-weight:600;font-size:2.2rem;color:var(--gold)}
@@ -79,7 +79,8 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 
 /* ── hero: one chapter at a time ── */
 .hero{position:absolute;right:9.6rem;top:18.4rem;width:107.6rem;height:62.6rem}
-.hero.wide{width:172.8rem}   /* no posts to show beside it */
+.solo .hero{width:172.8rem}   /* no posts to show: the slides take the whole width */
+.solo .top,.solo .lower{left:9.6rem}
 .ch{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2.8rem;
   visibility:hidden}
 .ch.on{visibility:visible}
@@ -150,14 +151,12 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .ch.news .kicker .date{margin-inline-start:1.6rem;padding-inline-start:1.6rem;border-inline-start:1px solid rgba(219,174,106,.45);
   color:var(--sky);font-weight:400}
 /* the latest posts on X, exactly as X draws them (pictures of its official embed; nothing here restyles them): one
-   stands beside every slide, changes with it, and scrolls slowly from top to end like the feed itself */
-.xside{position:absolute;left:9.6rem;top:18.4rem;width:60rem;height:62.6rem}
-.xp{position:absolute;top:0;left:0;width:100%;max-height:100%;overflow:hidden;border-radius:1.4rem;box-shadow:0 2rem 6rem rgba(0,0,0,.45);
-  opacity:0;transition:opacity .9s ease}
+   stands whole beside every slide, the full height of the screen, and changes with it */
+.xside{position:absolute;left:9.6rem;top:5.4rem;width:60rem;height:97.2rem}
+.xp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;border-radius:1.4rem;
+  box-shadow:0 2rem 6rem rgba(0,0,0,.45);opacity:0;transition:opacity .9s ease}
 .xp img{display:block;width:100%;height:auto}
 .xp.on{opacity:1}
-.xp.on img,.xp.out img{animation:feed var(--dur) cubic-bezier(.4,0,.6,1) both}
-@keyframes feed{0%,28%{transform:none}84%,100%{transform:translateY(var(--pan))}}
 /* the story's picture is often a designed post with its own words, so it is shown whole in a card; a blurred
    copy of it fills the screen behind as ambient light */
 .ch.news{flex-direction:row;align-items:center;justify-content:space-between;gap:4rem}
@@ -200,24 +199,24 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 @keyframes fill{to{width:100%}}
 
 /* ── lower third: prayer times ── */
-.lower{position:absolute;right:9.6rem;left:9.6rem;bottom:5.4rem;height:13.6rem;display:flex;align-items:stretch;gap:4.8rem}
+.lower{position:absolute;right:9.6rem;left:74.8rem;bottom:5.4rem;height:13.6rem;display:flex;align-items:stretch;gap:3.2rem}
 .prayers{flex:1;display:grid;grid-template-columns:repeat(6,1fr)}
 .p{position:relative;padding-top:2.6rem;text-align:center}
 .p::before{content:"";position:absolute;top:0;right:0;left:0;height:.2rem;background:var(--line)}
 .p .fillbar{position:absolute;top:-.1rem;right:0;height:.4rem;width:0;background:var(--gold);border-radius:1rem;
   box-shadow:0 0 1.6rem rgba(219,174,106,.7);transition:width 1s linear}
 .p .pn{font-size:2.4rem;color:var(--sky)}
-.p .pt{margin-top:.8rem;font-family:var(--display);font-weight:700;font-size:4.4rem;color:var(--cream);font-variant-numeric:tabular-nums}
+.p .pt{margin-top:.8rem;font-family:var(--display);font-weight:700;font-size:3.8rem;color:var(--cream);font-variant-numeric:tabular-nums}
 .p.now .pn{color:var(--gold)}
 .p.now .pt{color:#fff}
 .p.sun{opacity:.6}
-.next{flex:none;width:44rem;display:flex;align-items:center;justify-content:space-between;gap:2.4rem;
-  padding:0 3.6rem;border-radius:2.4rem;background:linear-gradient(135deg,rgba(0,122,151,.55),rgba(var(--navy-rgb),.65));
+.next{flex:none;width:36rem;display:flex;align-items:center;justify-content:space-between;gap:1.6rem;white-space:nowrap;
+  padding:0 2.6rem;border-radius:2.4rem;background:linear-gradient(135deg,rgba(0,122,151,.55),rgba(var(--navy-rgb),.65));
   border:1px solid rgba(157,218,229,.28);box-shadow:0 2rem 6rem rgba(0,0,0,.3)}
-.next .lbl{font-size:2.2rem;color:var(--sky)}
-.next .nm{margin-top:.4rem;font-family:var(--display);font-weight:700;font-size:4.8rem;color:var(--cream);line-height:1.1}
-.next .cd{font-family:var(--display);font-weight:700;font-size:6rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
-.next .at{margin-top:.8rem;font-size:2rem;color:var(--sky);text-align:left}
+.next .lbl{font-size:2rem;color:var(--sky)}
+.next .nm{margin-top:.4rem;font-family:var(--display);font-weight:700;font-size:4.2rem;color:var(--cream);line-height:1.1}
+.next .cd{font-family:var(--display);font-weight:700;font-size:4.6rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.next .at{margin-top:.8rem;font-size:1.7rem;color:var(--sky);text-align:left}
 
 @media (prefers-reduced-motion:reduce){.bg img,.ch .r,.bar i{transition:none;animation:none}}
 </style>
@@ -313,22 +312,18 @@ var postAt = -1;
 function renderPosts(){
   var side = document.getElementById("xside"), posts = state.posts || [];
   side.textContent = "";
-  hero.classList.toggle("wide", !posts.length);
+  document.getElementById("canvas").classList.toggle("solo", !posts.length);
   posts.forEach(function(p){
     var f = el("div", "xp"), im = el("img"); im.src = p.img; im.alt = "منشور من حساب الجمعية في إكس";
-    f.style.setProperty("--pan", Math.min(0, 62.6 - 60 * p.ratio).toFixed(2) + "rem");
+    f.style.width = Math.min(60, 97.2 / p.ratio).toFixed(2) + "rem";   // whole: a very tall one is narrower
     f.appendChild(im); side.appendChild(f);
   });
 }
-function showPost(ms){
+function showPost(){
   var k = document.getElementById("xside").children;
   if (!k.length) return;
   postAt = (postAt + 1) % k.length;
   Array.prototype.forEach.call(k, function(f, i){
-    if (i === postAt) f.style.setProperty("--dur", ms + "ms");
-    if (i !== postAt && f.classList.contains("on")) {   // keep its place while it fades
-      f.classList.add("out"); setTimeout(function(){ f.classList.remove("out") }, 1000);
-    }
     f.classList.toggle("on", i === postAt);
   });
 }
@@ -633,7 +628,7 @@ function advance(){
     }, 600);
   }
   var ms = /^(stats|proj)$/.test(chapters[at].kind) ? STATS_MS : OTHER_MS;
-  showScene(at); showPost(ms);
+  showScene(at); showPost();
   setTimeout(function(){ k[at].classList.add("on"); countUp(k[at]) }, prev ? 450 : 0);
   Array.prototype.forEach.call(dots, function(d, i){
     d.className = i < at ? "done" : "";
