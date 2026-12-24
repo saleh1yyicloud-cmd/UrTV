@@ -144,6 +144,33 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 /* news from the website */
 .ch.news .kicker .date{margin-inline-start:1.6rem;padding-inline-start:1.6rem;border-inline-start:1px solid rgba(219,174,106,.45);
   color:var(--sky);font-weight:400}
+/* the latest posts on X: the account, then its newest posts side by side, each picture whole over a blurred copy */
+.ch.x{gap:2.8rem;left:-22.8rem}   /* the full width between the margins */
+.xhead{display:flex;align-items:center;gap:2.4rem}
+.xhead .logo{width:8.4rem;height:8.4rem;border-radius:2rem;background:var(--cream);display:grid;place-items:center;flex:none}
+.xhead .logo svg{width:4.6rem;height:4.6rem;fill:var(--navy)}
+.ch.x h2{font-size:5.2rem;line-height:1.2}
+.xhead bdi{display:block;margin-top:.4rem;font-size:3rem;font-weight:600;color:var(--gold-2)}
+.posts{display:flex;gap:2.8rem;align-items:stretch}
+.post{flex:1 1 0;min-width:0;max-width:86rem;height:44.4rem;display:flex;flex-direction:column;border-radius:2.2rem;overflow:hidden;
+  background:rgba(var(--navy-rgb),.82);border:1px solid rgba(236,230,221,.2);box-shadow:0 2rem 6rem rgba(0,0,0,.35)}
+.post .shot{position:relative;height:22rem;flex:none;overflow:hidden;background:#0b3a5e}
+.post .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.post .shot img.back{object-fit:cover;filter:blur(2rem) brightness(.55);transform:scale(1.2)}
+.post .shot .play{position:absolute;inset:0;margin:auto;width:6.4rem;height:6.4rem;border-radius:50%;background:rgba(var(--navy-rgb),.78);
+  display:grid;place-items:center}
+.post .shot .play::before{content:"";border-left:2.2rem solid var(--cream);border-block:1.3rem solid transparent;margin-left:.6rem}
+.post.tall{flex-direction:row}
+.post.tall .shot{width:25rem;height:auto}
+.post .cap{flex:1;padding:2rem 2.6rem;min-width:0;display:flex;flex-direction:column;gap:1rem;min-height:0}
+.post .when{text-align:right;color:var(--gold);font-size:2rem;font-weight:600}
+.post .txt{margin:0;font-size:2.5rem;line-height:1.6;color:var(--cream);white-space:pre-line;overflow:hidden;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+.post.tall .txt{-webkit-line-clamp:9}
+.post.text .cap{padding:3.2rem 3rem;gap:1.6rem}
+.post.text .txt{font-size:3rem;-webkit-line-clamp:7}
+.post .tag{display:inline-flex;align-items:center;gap:.8rem;margin-inline-start:1.4rem;color:var(--sky);font-weight:400}
+.post .tag::before{content:"";border-left:1.2rem solid currentColor;border-block:.7rem solid transparent}
 /* the story's picture is often a designed post with its own words, so it is shown whole in a card; a blurred
    copy of it fills the screen behind as ambient light */
 .ch.news{flex-direction:row;align-items:center;justify-content:space-between;gap:6rem}
@@ -261,6 +288,7 @@ var DEFAULTS = {
   proj: "مبنى الجمعية الجديد", done: 20, target: 100, unit: "%", deadline: "",
   photos: [],
   news: [],
+  posts: [],       // the account's latest posts on X, filled in by the build
   siteStats: [],   // the website's figures, filled in by the build; they lead the achievements
   stats: [],   // hand-written groups, if ever needed again; the website's figures are in siteStats
   ann: []
@@ -454,6 +482,7 @@ function buildChapters(){
   var others = [{ kind: "ayah", text: a.t, src: a.s }];
   (state.ann || []).forEach(function(x){ others.push({ kind: "ann", title: x.t, body: x.b, when: x.w }) });
   if (state.target) others.push({ kind: "proj", img: BUILDING });
+  if ((state.posts || []).length) others.push({ kind: "x", posts: state.posts });
   others.push({ kind: "hadith", text: h.t, src: h.s });
   var news = (state.news || []).map(function(n){ return { kind: "news", title: n.t, body: n.b, date: n.d, img: n.img } });
   var rest = others; others = [];   // the website's news, every other chapter among the rest
@@ -531,6 +560,27 @@ function chapterEl(c){
     d.appendChild(reveal(el("div", "kicker", "حديث"), i++));
     d.appendChild(reveal(el("p", "hadith", "«" + c.text + "»"), i++));
     d.appendChild(reveal(el("div", "src", c.src), i++));
+  } else if (c.kind === "x") {
+    var xh = reveal(el("div", "xhead"), i++), logo = el("div", "logo"), who = el("div");
+    logo.appendChild(document.querySelector("#orgX svg").cloneNode(true));
+    who.appendChild(el("h2", null, "تابعونا على منصة إكس")); who.appendChild(el("bdi", null, "@" + state.x));
+    xh.appendChild(logo); xh.appendChild(who); d.appendChild(xh);
+    var row = el("div", "posts");
+    c.posts.forEach(function(p){
+      var card = reveal(el("article", p.img ? "post" : "post text"), i++), cap = el("div", "cap");
+      if (p.img) {
+        var shot = el("div", "shot");
+        ["back", ""].forEach(function(k){ var im = el("img", k); im.src = p.img; im.alt = ""; shot.appendChild(im);
+          im.addEventListener("load", function(){ card.classList.toggle("tall", im.naturalHeight > im.naturalWidth * 1.1) }) });
+        if (p.video) shot.appendChild(el("div", "play"));
+        card.appendChild(shot);
+      }
+      var wh = el("div", "when", newsDate(p.d)); cap.appendChild(wh);
+      if (p.video && !p.img) wh.appendChild(el("span", "tag", "فيديو"));
+      cap.appendChild(el("p", "txt", ar(p.t)));
+      card.appendChild(cap); row.appendChild(card);
+    });
+    d.appendChild(row);
   } else if (c.kind === "news") {
     var nt = el("div", "txt");
     var head = reveal(el("div", "kicker", "أخبار الجمعية"), i++);
@@ -589,7 +639,7 @@ function advance(){
       Array.prototype.forEach.call(prev.querySelectorAll(".ring .arc"), function(a){ a.style.strokeDashoffset = RING_C.toFixed(1) });
     }, 600);
   }
-  var ms = chapters[at].kind === "stats" || chapters[at].kind === "proj" ? STATS_MS : OTHER_MS;
+  var ms = /^(stats|proj|x)$/.test(chapters[at].kind) ? STATS_MS : OTHER_MS;
   showScene(at);
   setTimeout(function(){ k[at].classList.add("on"); countUp(k[at]) }, prev ? 450 : 0);
   Array.prototype.forEach.call(dots, function(d, i){

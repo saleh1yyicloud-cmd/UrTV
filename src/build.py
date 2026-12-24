@@ -16,6 +16,9 @@ import io
 import json
 import re
 import urllib.request
+from datetime import timedelta, timezone
+from email.utils import parsedate_to_datetime
+from html import unescape
 from pathlib import Path
 
 from PIL import Image, ImageStat
@@ -42,6 +45,12 @@ NEWS_API = "https://api.tcamol.com/api/website/home"
 NEWS_CACHE = SRC / "news.json"   # the last list fetched, so a build without internet keeps the news
 STATS_CACHE = SRC / "stats.json"   # likewise for the association's figures
 NEWS_SHOW = 4
+
+# the association's latest posts on X, from X's own public embed service (what a timeline widget on a web page reads)
+X_USER = "tqb_org"
+X_TIMELINE = f"https://syndication.twitter.com/srv/timeline-profile/screen-name/{X_USER}"
+X_CACHE = SRC / "x.json"   # the last posts read: the service is often rate-limited (HTTP 429)
+X_SHOW = 3
 NEWS_WIDTH = 1600
 
 
@@ -70,8 +79,8 @@ def photo_data(name):
     return data
 
 
-def http_get(url):
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "jtb-screen-build"})
+def http_get(url, accept="application/json"):
+    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "jtb-screen-build"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 
@@ -144,6 +153,43 @@ def site_stats():
     return groups
 
 
+def x_posts():
+    """The account's newest own posts (no replies, no reposts), newest first; the last good copy when X says no."""
+    try:
+        html = http_get(X_TIMELINE, "text/html").decode("utf-8", "replace")
+        data = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S).group(1))
+        tweets = [e.get("content", {}).get("tweet") for e in data["props"]["pageProps"]["timeline"]["entries"]]
+        posts = [p for p in map(x_post, filter(None, tweets)) if p]
+        if not posts:
+            raise ValueError("no posts in the timeline")
+        posts.sort(key=lambda p: p["at"], reverse=True)
+        posts = posts[:X_SHOW]
+        X_CACHE.write_text(json.dumps(posts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"x: {len(posts)} posts from the account")
+    except Exception as e:
+        posts = json.loads(X_CACHE.read_text(encoding="utf-8")) if X_CACHE.exists() else []
+        print(f"x: not read ({e}), {len(posts)} from {X_CACHE.name}")
+    return posts
+
+
+def x_post(t):
+    if (t["user"]["screen_name"].lower() != X_USER.lower() or t.get("retweeted_status")
+            or t.get("in_reply_to_screen_name") not in (None, "", X_USER)):
+        return None
+    text = unescape(t.get("full_text") or t.get("text") or "")
+    text = re.sub(r"https?://\S+", "", text)                       # links can't be opened from a TV
+    text = re.sub(r"[ \t]*\|?[ \t]*#\S+", "", text)                # nor hashtags
+    text = re.sub(r"\s*\|\s*$", "", text, flags=re.M)               # the bar left at a line's end
+    text = re.sub(r"\n\s*\n+", "\n", text).strip()
+    quoted = t.get("quoted_status") or {}
+    media = [m for x in (t, quoted) for m in ((x.get("extended_entities") or x.get("entities") or {}).get("media") or [])]
+    if not text and not media:
+        return None
+    return {"at": parsedate_to_datetime(t["created_at"]).astimezone(timezone(timedelta(hours=3))).isoformat(),
+            "text": text, "image": media[0]["media_url_https"] if media else None,
+            "video": bool(media) and media[0].get("type") != "photo"}
+
+
 def news_image(url):
     if not url:
         return None
@@ -157,6 +203,16 @@ def news_image(url):
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def post_image(url):
+    """A post's picture, or None when it says nothing: many videos open on a plain coloured frame."""
+    data = news_image(url)
+    if data:
+        grey = Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("L")
+        if ImageStat.Stat(grey).stddev[0] < 8:
+            return None
+    return data
 
 
 def main():
@@ -180,6 +236,10 @@ def main():
              "img": news_image(n.get("image"))} for n in news_list()]
     assert page.count("news: [],") == 1, "template.html no longer has the news placeholder"
     page = page.replace("news: [],", "news: " + json.dumps(news, ensure_ascii=False) + ",")
+
+    posts = [{"t": p["text"], "d": p["at"][:10], "img": post_image(p["image"]), "video": p["video"]} for p in x_posts()]
+    assert page.count("posts: [],") == 1, "template.html no longer has the X posts placeholder"
+    page = page.replace("posts: [],", "posts: " + json.dumps(posts, ensure_ascii=False) + ",")
 
     assert page.count("siteStats: [],") == 1, "template.html no longer has the site statistics placeholder"
     page = page.replace("siteStats: [],", "siteStats: " + json.dumps(site_stats(), ensure_ascii=False) + ",")
