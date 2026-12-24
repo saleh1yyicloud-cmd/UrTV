@@ -65,7 +65,11 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .brand svg{height:9.6rem;width:auto;flex:none;filter:drop-shadow(0 .4rem 1.6rem rgba(0,0,0,.35))}
 .brand .rule{width:1px;height:6.4rem;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:.7}
 .brand h1{margin:0;font-weight:600;font-size:3.2rem;line-height:1.25;color:var(--cream)}
-.brand p{margin:.6rem 0 0;color:var(--sky);font-size:2rem}
+.brand p{margin:.6rem 0 0;color:var(--sky);font-size:2rem;display:flex;align-items:center;gap:1.4rem}
+.brand .x{display:inline-flex;align-items:center;gap:.8rem;direction:ltr;color:var(--cream);
+  padding-inline-end:1.4rem;border-right:1px solid rgba(219,174,106,.45)}
+.brand .x[hidden]{display:none}
+.brand .x svg{height:1.7rem;width:1.7rem;fill:currentColor;filter:none}
 .when{text-align:left;direction:rtl}
 .clock{font-family:var(--display);font-weight:700;font-size:7.2rem;line-height:1;color:var(--cream);
   font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:1.2rem;justify-content:flex-end}   /* RTL row: the time, then صباحًا/مساءً to its left */
@@ -221,7 +225,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
       <div class="rule"></div>
       <div>
         <h1 id="orgName">جمعية تحفيظ القرآن الكريم ببريدة</h1>
-        <p id="orgSub">إدارة الاتصال المؤسسي</p>
+        <p><span id="orgSub">إدارة الاتصال المؤسسي</span><span class="x" id="orgX"><svg viewBox="0 0 24 24" aria-label="منصة إكس"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><bdi id="orgXName">@tqb_org</bdi></span></p>
       </div>
     </div>
     <div class="when">
@@ -253,6 +257,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 var DEFAULTS = {
   org: "جمعية تحفيظ القرآن الكريم ببريدة",
   sub: "إدارة الاتصال المؤسسي",
+  x: "tqb_org",   // the account on X, as linked from tqb.org.sa
   proj: "مبنى الجمعية الجديد", done: 20, target: 100, unit: "%", deadline: "",
   photos: [],
   news: [],
@@ -600,6 +605,8 @@ function advance(){
 function renderHeader(){
   document.getElementById("orgName").textContent = state.org || DEFAULTS.org;
   document.getElementById("orgSub").textContent = state.sub || "";
+  document.getElementById("orgX").hidden = !state.x;
+  document.getElementById("orgXName").textContent = "@" + (state.x || "");
 }
 
 /* ── clock, dates, prayer times ── */
