@@ -285,7 +285,7 @@ var AHADITH = [
   { t: "اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه", s: "رواه مسلم" },
   { t: "من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها", s: "رواه الترمذي" }
 ];
-var STATS_MS = 16000, OTHER_MS = 13000, X_MS = 22000;
+var STATS_MS = 16000, OTHER_MS = 13000, X_MS = 22000, REOPEN_MS = 55 * 60000;
 var BUILDING = "data:image/jpeg;base64,__BUILDING__";
 
 /* chapters with a picture of their own (the building, a news story) show it full size, in place of the
@@ -598,6 +598,9 @@ function advance(){
   if (!k.length) return;
   var prev = at >= 0 ? k[at] : null;
   at = (at + 1) % k.length;
+  // the app reads the page only when the screensaver opens, so one left running all day would never show an update:
+  // about once an hour, between two rounds, open it again
+  if (prev && at === 0 && !preview && performance.now() > REOPEN_MS) { location.reload(); return }
   if (prev && prev !== k[at]) {
     prev.classList.remove("on"); prev.classList.add("leaving");
     setTimeout(function(){
