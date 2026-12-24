@@ -43,10 +43,9 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .bg img:nth-child(3n){--x:-1%;--y:2%}
 @keyframes drift{from{transform:scale(1.14) translate(var(--x,0),var(--y,0))}to{transform:scale(1.02) translate(0,0)}}
 .grade{position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(to top,rgba(var(--navy-rgb),.97) 0%,rgba(var(--navy-rgb),.84) 16%,rgba(var(--navy-rgb),.2) 36%,rgba(var(--navy-rgb),0) 50%),
-  linear-gradient(to left,rgba(var(--navy-rgb),.93) 0%,rgba(var(--navy-rgb),.78) 30%,rgba(var(--navy-rgb),.3) 56%,rgba(var(--navy-rgb),0) 78%),
-  linear-gradient(to bottom,rgba(var(--navy-rgb),.72) 0%,rgba(var(--navy-rgb),0) 20%),
-  radial-gradient(120% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.38) 100%)}
+  linear-gradient(to top,rgba(var(--navy-rgb),.97) 0%,rgba(var(--navy-rgb),.86) 17%,rgba(var(--navy-rgb),.24) 40%,rgba(var(--navy-rgb),0) 60%),
+  linear-gradient(to left,rgba(var(--navy-rgb),.84) 0%,rgba(var(--navy-rgb),.66) 36%,rgba(var(--navy-rgb),.22) 66%,rgba(var(--navy-rgb),.08) 100%),
+  linear-gradient(to bottom,rgba(var(--navy-rgb),.78) 0%,rgba(var(--navy-rgb),0) 24%)}
 .rosette{position:absolute;pointer-events:none;top:-14rem;right:-12rem;width:78rem;aspect-ratio:345/400;
   background:var(--gold);opacity:.07;
   -webkit-mask:url(data:image/png;base64,__ORNAMENT__) center/contain no-repeat;
@@ -79,7 +78,8 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .dates i{font-style:normal;opacity:.5;margin:0 .8rem}
 
 /* ── hero: one chapter at a time ── */
-.hero{position:absolute;right:9.6rem;top:22rem;width:150rem;height:58rem}
+.hero{position:absolute;right:9.6rem;top:18.4rem;width:107.6rem;height:62.6rem}
+.hero.wide{width:172.8rem}   /* no posts to show beside it */
 .ch{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2.8rem;
   visibility:hidden}
 .ch.on{visibility:visible}
@@ -95,10 +95,12 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
   text-shadow:0 .4rem 3rem rgba(0,0,0,.35)}
 
 /* achievements */
-.ch.stats h2{font-size:6.4rem;max-width:120rem}
-.figs{display:flex;align-items:stretch;margin-top:2.4rem}
-.fig{padding-inline:5.2rem;border-inline-start:1px solid rgba(219,174,106,.32);min-width:0;max-width:38rem}
-.fig:first-child{padding-inline-start:0;border-inline-start:0}
+.ch.stats{gap:1.6rem}
+.ch.stats h2{font-size:5.2rem}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem;margin-top:.8rem}
+.fig{min-width:0;padding:2rem 3.2rem;border-radius:2.2rem;background:rgba(var(--navy-rgb),.62);
+  border:1px solid rgba(236,230,221,.16);border-top:.3rem solid var(--gold)}
+.fig.lead{grid-column:1/-1}
 .fig .nrow{display:flex;align-items:baseline;gap:1.6rem;white-space:nowrap}
 .fig .u{font-family:var(--display);font-weight:700;font-size:calc(var(--fs,12.8rem) * .42);color:var(--gold-2)}
 .fig .n{direction:ltr;unicode-bidi:isolate;   /* a grouped figure (٤٧ ٣٣٧) must stay one left-to-right run */
@@ -106,7 +108,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
   font-variant-numeric:tabular-nums;color:var(--gold);
   background:linear-gradient(180deg,var(--gold-2) 10%,var(--gold) 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 .6rem 2.4rem rgba(0,0,0,.35))}
-.fig .l{margin-top:2rem;font-size:2.6rem;line-height:1.55;color:rgba(236,230,221,.9);text-wrap:balance}
+.fig .l{margin-top:1.2rem;font-size:2.8rem;line-height:1.4;color:rgba(236,230,221,.9);text-wrap:balance}
 
 /* announcement */
 .ch.ann h2{font-size:10.4rem;line-height:1.2;max-width:130rem}
@@ -115,22 +117,25 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
   border:1px solid rgba(219,174,106,.55);border-radius:10rem;padding:1.2rem 3.2rem;background:rgba(var(--navy-rgb),.45)}
 .pill::before{content:"";width:1.2rem;height:1.2rem;border-radius:50%;background:var(--gold);box-shadow:0 0 1.6rem var(--gold)}
 
-/* project: the new building fills the screen in its full night lighting while the camera drifts closer;
-   beside it a gold ring fills to the share already built. */
-.ch.proj{align-items:flex-start}
-.ch.proj .txt{width:44rem;display:flex;flex-direction:column;align-items:flex-start;gap:2.4rem}
-.ch.proj h2{font-size:6rem}
-.ch.proj .note{font-size:2.6rem;color:var(--sky);line-height:1.7}
-.ring{position:relative;width:34rem;height:34rem;margin-top:.8rem}
+/* project: the new building whole, in its full night lighting; beside it a gold ring fills to the share already built */
+.ch.proj{flex-direction:row;align-items:center;justify-content:space-between;gap:2.8rem}
+.ch.proj .txt{flex:none;width:26rem;display:flex;flex-direction:column;align-items:flex-start;gap:2.6rem}
+.ch.proj h2{font-size:5.2rem}
+.ch.proj .facts{flex-direction:column;gap:.6rem;font-size:2.4rem}
+.ch.proj .site{margin:0;flex:1;min-width:0;border-radius:2.2rem;overflow:hidden;border:1px solid rgba(236,230,221,.22);
+  box-shadow:0 2.4rem 7rem rgba(0,0,0,.45);line-height:0}
+.ch.proj .site img{width:100%;height:auto;filter:brightness(1.06) saturate(1.06)}
+.ch.proj.on .site img{animation:push 18s cubic-bezier(.3,0,.3,1) forwards}
+.ring{position:relative;width:26rem;height:26rem}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ring .track{fill:none;stroke:rgba(236,230,221,.14);stroke-width:7}
 .ring .ticks{fill:none;stroke:rgba(236,230,221,.22);stroke-width:5;stroke-dasharray:.6 4.35}
 .ring .arc{fill:none;stroke:url(#ringGold);stroke-width:9;stroke-linecap:round;
   filter:drop-shadow(0 0 1.2rem rgba(219,174,106,.55));transition:stroke-dashoffset 2.6s cubic-bezier(.2,.7,.2,1) .5s}
 .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .pct{font-family:var(--display);font-weight:700;font-size:11rem;line-height:1;color:var(--gold);
+.ring .pct{font-family:var(--display);font-weight:700;font-size:8.4rem;line-height:1;color:var(--gold);
   background:linear-gradient(180deg,var(--gold-2) 10%,var(--gold) 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.ring .of{margin-top:1rem;font-size:2.8rem;color:var(--cream)}
+.ring .of{margin-top:.8rem;font-size:2.4rem;color:var(--cream)}
 .scene{position:absolute;left:0;top:0;width:150rem;height:108rem;opacity:0;transition:opacity 1.4s ease;pointer-events:none;
   -webkit-mask:linear-gradient(to left,transparent 4%,#000 36%),linear-gradient(to top,transparent 6%,#000 32%,#000 90%,transparent);
   -webkit-mask-composite:source-in;
@@ -144,20 +149,22 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 /* news from the website */
 .ch.news .kicker .date{margin-inline-start:1.6rem;padding-inline-start:1.6rem;border-inline-start:1px solid rgba(219,174,106,.45);
   color:var(--sky);font-weight:400}
-/* the latest posts on X, exactly as X draws them (pictures of its official embed; nothing here restyles them): two at
-   a time, large enough to read across a room, scrolling slowly from top to end like the feed itself */
-.ch.x{top:-3.6rem;bottom:auto;left:-22.8rem;height:62.6rem;flex-direction:row;align-items:flex-start;gap:4.8rem}
-.xp{flex:none;width:84rem;max-height:62.6rem;overflow:hidden;border-radius:1.8rem;box-shadow:0 2rem 6rem rgba(0,0,0,.4)}
+/* the latest posts on X, exactly as X draws them (pictures of its official embed; nothing here restyles them): one
+   stands beside every slide, changes with it, and scrolls slowly from top to end like the feed itself */
+.xside{position:absolute;left:9.6rem;top:18.4rem;width:60rem;height:62.6rem}
+.xp{position:absolute;top:0;left:0;width:100%;max-height:100%;overflow:hidden;border-radius:1.4rem;box-shadow:0 2rem 6rem rgba(0,0,0,.45);
+  opacity:0;transition:opacity .9s ease}
 .xp img{display:block;width:100%;height:auto}
-.ch.x.on .xp img{animation:feed var(--dur) cubic-bezier(.4,0,.6,1) both}
-@keyframes feed{0%,16%{transform:none}86%,100%{transform:translateY(var(--pan))}}
+.xp.on{opacity:1}
+.xp.on img,.xp.out img{animation:feed var(--dur) cubic-bezier(.4,0,.6,1) both}
+@keyframes feed{0%,28%{transform:none}84%,100%{transform:translateY(var(--pan))}}
 /* the story's picture is often a designed post with its own words, so it is shown whole in a card; a blurred
    copy of it fills the screen behind as ambient light */
-.ch.news{flex-direction:row;align-items:center;justify-content:space-between;gap:6rem}
-.ch.news .txt{flex:none;width:66rem;display:flex;flex-direction:column;gap:2.6rem}
-.ch.news h2{font-size:6rem;line-height:1.32}
-.ch.news .body{margin:0;font-size:3rem;line-height:1.75;color:rgba(236,230,221,.9);text-wrap:pretty}
-.ch.news .card{margin:0;flex:none;width:72rem;border-radius:2.4rem;overflow:hidden;line-height:0;
+.ch.news{flex-direction:row;align-items:center;justify-content:space-between;gap:4rem}
+.ch.news .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2.6rem}
+.ch.news h2{font-size:4.8rem;line-height:1.36}
+.ch.news .body{margin:0;font-size:2.7rem;line-height:1.7;color:rgba(236,230,221,.9);text-wrap:pretty}
+.ch.news .card{margin:0;flex:none;width:49rem;border-radius:2.4rem;overflow:hidden;line-height:0;
   border:1px solid rgba(236,230,221,.18);box-shadow:0 3rem 8rem rgba(0,0,0,.55)}
 .ch.news .card img{width:100%;height:auto;max-height:56rem;object-fit:contain;display:block}
 .scene .cam.amb img{filter:blur(4rem) brightness(.42) saturate(1.25);transform:scale(1.15)}
@@ -177,10 +184,10 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
 .facts b{color:var(--cream);font-weight:600}
 
 /* verse and hadith */
-.ayah{margin:0;font-family:var(--quran);font-size:7.2rem;line-height:2.05;color:var(--cream);max-width:140rem;text-wrap:balance;
+.ayah{margin:0;font-family:var(--quran);font-size:6.6rem;line-height:2.05;color:var(--cream);max-width:140rem;text-wrap:balance;
   text-shadow:0 .4rem 3rem rgba(0,0,0,.4)}
 .ayah .m{color:var(--gold)}
-.hadith{margin:0;font-family:var(--display);font-weight:700;font-size:8rem;line-height:1.6;color:var(--cream);max-width:130rem;text-wrap:balance;
+.hadith{margin:0;font-family:var(--display);font-weight:700;font-size:7rem;line-height:1.6;color:var(--cream);max-width:130rem;text-wrap:balance;
   text-shadow:0 .4rem 3rem rgba(0,0,0,.4)}
 .src{font-size:2.8rem;color:var(--sky)}
 
@@ -242,6 +249,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--body);
   </header>
 
   <section class="hero" id="hero" aria-live="polite"></section>
+  <aside class="xside" id="xside"></aside>
   <div class="chapters" id="chapters"></div>
 
   <footer class="lower">
@@ -285,7 +293,7 @@ var AHADITH = [
   { t: "اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه", s: "رواه مسلم" },
   { t: "من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها", s: "رواه الترمذي" }
 ];
-var STATS_MS = 16000, OTHER_MS = 13000, X_MS = 22000, REOPEN_MS = 55 * 60000;
+var STATS_MS = 18000, OTHER_MS = 16000, REOPEN_MS = 55 * 60000;
 var BUILDING = "data:image/jpeg;base64,__BUILDING__";
 
 /* chapters with a picture of their own (the building, a news story) show it full size, in place of the
@@ -298,6 +306,30 @@ function renderScene(){
     var cam = el("div", c.kind === "news" ? "cam amb" : "cam"); cam.dataset.i = i;
     var im = el("img"); im.src = c.img; im.alt = c.title || state.proj || ""; cam.appendChild(im);
     scene.appendChild(cam);
+  });
+}
+/* the post beside the slides: the next one each time the slide changes */
+var postAt = -1;
+function renderPosts(){
+  var side = document.getElementById("xside"), posts = state.posts || [];
+  side.textContent = "";
+  hero.classList.toggle("wide", !posts.length);
+  posts.forEach(function(p){
+    var f = el("div", "xp"), im = el("img"); im.src = p.img; im.alt = "منشور من حساب الجمعية في إكس";
+    f.style.setProperty("--pan", Math.min(0, 62.6 - 60 * p.ratio).toFixed(2) + "rem");
+    f.appendChild(im); side.appendChild(f);
+  });
+}
+function showPost(ms){
+  var k = document.getElementById("xside").children;
+  if (!k.length) return;
+  postAt = (postAt + 1) % k.length;
+  Array.prototype.forEach.call(k, function(f, i){
+    if (i === postAt) f.style.setProperty("--dur", ms + "ms");
+    if (i !== postAt && f.classList.contains("on")) {   // keep its place while it fades
+      f.classList.add("out"); setTimeout(function(){ f.classList.remove("out") }, 1000);
+    }
+    f.classList.toggle("on", i === postAt);
   });
 }
 function showScene(i){
@@ -461,8 +493,7 @@ function buildChapters(){
   var stats = (state.siteStats || []).concat(state.stats || []).map(function(g){ return { kind: "stats", group: g } });
   var others = [{ kind: "ayah", text: a.t, src: a.s }];
   (state.ann || []).forEach(function(x){ others.push({ kind: "ann", title: x.t, body: x.b, when: x.w }) });
-  if (state.target) others.push({ kind: "proj", img: BUILDING });
-  for (var x = 0; x < (state.posts || []).length; x += 2) others.push({ kind: "x", posts: state.posts.slice(x, x + 2) });
+  if (state.target) others.push({ kind: "proj" });
   others.push({ kind: "hadith", text: h.t, src: h.s });
   var news = (state.news || []).map(function(n){ return { kind: "news", title: n.t, body: n.b, date: n.d, img: n.img } });
   var rest = others; others = [];   // the website's news, every other chapter among the rest
@@ -484,21 +515,19 @@ function chapterEl(c){
     d.appendChild(reveal(el("div", "kicker", "إنجازاتنا"), i++));
     d.appendChild(reveal(el("h2", null, c.group.title || "أرقامنا"), i++));
     var figs = el("div", "figs");
-    // long figures (189414, 5000000…) get a smaller face so the row still fits the 140rem it has
     var shown = (c.group.tiles || []).filter(function(t){ return t.n });
     // a round figure in the millions reads better as words: ٥ ملايين
     function big(t){ var v = Number(t.n); return v >= 1e6 && v % 1e5 === 0 ? v / 1e6 : null }
-    var digits = shown.reduce(function(s, t){
-      var m = big(t); return s + (m !== null ? String(m).length + 3.5 : String(t.n).replace(/\D/g, "").length * 1.1);
-    }, 0);
-    var fs = Math.min(12.8, (140 - 10.4 * Math.max(0, shown.length - 1)) / (Math.max(1, digits) * .6));
-    figs.style.setProperty("--fs", fs.toFixed(2) + "rem");
     (c.group.tiles || []).forEach(function(t){
       if (!t.n) return;
-      var f = reveal(el("div", "fig"), i++), m = big(t), row = el("div", "nrow");
+      var lead = shown.length % 2 === 1 && t === shown[0];
+      var f = reveal(el("div", lead ? "fig lead" : "fig"), i++), m = big(t), row = el("div", "nrow");
       var n = el("div", "n", num(0, decimals(t.n)));
       n.dataset.v = m !== null ? m : t.n;
       row.appendChild(n);
+      // a long figure (٦٧١ ١٤٣) gets a smaller face so it stays inside its tile
+      var len = m !== null ? String(m).length + 3 : String(t.n).replace(/\D/g, "").length * 1.12;
+      f.style.setProperty("--fs", Math.min(lead ? 12.4 : 10.4, (lead ? 98 : 44) / (len * .62)).toFixed(2) + "rem");
       if (m !== null) row.appendChild(el("span", "u", millions(m)));
       f.appendChild(row); f.appendChild(el("div", "l", t.l));
       figs.appendChild(f);
@@ -516,6 +545,8 @@ function chapterEl(c){
     txt.appendChild(reveal(el("h2", null, state.proj || "مشروع قائم"), i++));
     txt.appendChild(reveal(ringEl(pct), i++));
     d.appendChild(txt);
+    var site = reveal(el("figure", "site"), 1), bi = el("img"); bi.src = BUILDING; bi.alt = state.proj || "";
+    site.appendChild(bi); d.appendChild(site);
     var facts = reveal(el("div", "facts"), i++);
     var unit = state.unit === "%" ? "٪" : " " + (state.unit || "");
     if (state.unit !== "%") {   // a percentage already says it all
@@ -540,13 +571,6 @@ function chapterEl(c){
     d.appendChild(reveal(el("div", "kicker", "حديث"), i++));
     d.appendChild(reveal(el("p", "hadith", "«" + c.text + "»"), i++));
     d.appendChild(reveal(el("div", "src", c.src), i++));
-  } else if (c.kind === "x") {
-    d.style.setProperty("--dur", X_MS + "ms");
-    c.posts.forEach(function(p){
-      var f = reveal(el("div", "xp"), i++), im = el("img"); im.src = p.img; im.alt = "منشور من حساب الجمعية في إكس";
-      f.style.setProperty("--pan", Math.min(0, 62.6 - 84 * p.ratio).toFixed(2) + "rem");
-      f.appendChild(im); d.appendChild(f);
-    });
   } else if (c.kind === "news") {
     var nt = el("div", "txt");
     var head = reveal(el("div", "kicker", "أخبار الجمعية"), i++);
@@ -584,7 +608,7 @@ function countUp(root){
 function renderChapters(){
   hero.textContent = ""; chaptersEl.textContent = "";
   chapters = buildChapters();
-  renderScene();
+  renderScene(); renderPosts();
   chapters.forEach(function(c){
     hero.appendChild(chapterEl(c));
     var s = el("span"); s.appendChild(el("i")); chaptersEl.appendChild(s);
@@ -608,8 +632,8 @@ function advance(){
       Array.prototype.forEach.call(prev.querySelectorAll(".ring .arc"), function(a){ a.style.strokeDashoffset = RING_C.toFixed(1) });
     }, 600);
   }
-  var ms = chapters[at].kind === "x" ? X_MS : /^(stats|proj)$/.test(chapters[at].kind) ? STATS_MS : OTHER_MS;
-  showScene(at);
+  var ms = /^(stats|proj)$/.test(chapters[at].kind) ? STATS_MS : OTHER_MS;
+  showScene(at); showPost(ms);
   setTimeout(function(){ k[at].classList.add("on"); countUp(k[at]) }, prev ? 450 : 0);
   Array.prototype.forEach.call(dots, function(d, i){
     d.className = i < at ? "done" : "";

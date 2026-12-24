@@ -35,8 +35,15 @@ FONTS = {
     "__BUILDING__": "building.jpg",   # the new building's render, for the project chapter
 }
 PHOTOS = [
-    "halaqah-circle.jpg", "mushaf-rahl.jpg", "mosque-door.jpg",
-    "students-entering.jpg", "students-sunset.jpg", "reading-carpet.jpg",
+    "two-readers.jpg",
+    "mushaf-close.jpg",
+    "sheikh-students.jpg",
+    "halaqah-mihrab.jpg",
+    "mushaf-stand.jpg",
+    "circle-above.jpg",
+    "window-pair.jpg",
+    "wooden-mihrab.jpg",
+    "boy-reading.jpg",
 ]
 PHOTO_WIDTH = 1920
 PHOTO_QUALITY = 78
